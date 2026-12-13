@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniCash – University Card-Based Cash Access System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">U</span> UniCash <small>University Card-Based Cash Access (Prototype)</small></div>
+  <div id="sessionInfo" class="session hidden">
+    <span id="sessionName"></span>
+    <button id="logoutBtn" class="btn small ghost">Sign out</button>
+  </div>
+</header>
+<div class="banner">SIMULATION ONLY – fictional accounts and test balances. No real money, cards or bank data are used.</div>
+
+<main>
+  <div id="unavailable" class="banner err hidden">Service unavailable – storage cannot be written. No transaction will be processed.</div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Screen 1: card identification -->
+  <section id="screenCard" class="screen">
+    <h1>Welcome to UniCash</h1>
+    <p class="muted">Step 1 of 2 – identify yourself with your university card.</p>
+    <div class="card-panel">
+      <div class="tap-zone" id="tapZone">
+        <div class="tap-icon">💳</div>
+        <p>Tap card (simulated) or type the card ID</p>
+      </div>
+      <form id="cardForm" autocomplete="off">
+        <label for="cardId">University card ID</label>
+        <input id="cardId" placeholder="e.g. BSEE26043" maxlength="20" required>
+        <button class="btn primary" type="submit">Identify card</button>
+      </form>
+    </div>
+    <h3>Sample cards for the demo</h3>
+    <div id="sampleCards" class="chips"></div>
+    <p><button class="btn ghost small" id="lostBtn" type="button">Lost your card? Report it</button></p>
+    <form id="lostForm" class="panel narrow hidden" autocomplete="off">
+      <label for="lostId">Card ID to block</label>
+      <input id="lostId" required maxlength="20">
+      <button class="btn danger" type="submit">Block this card</button>
+      <p class="muted small">The card is blocked immediately. An administrator will review and re-issue it.</p>
+    </form>
+    <p class="muted small">Demo PIN for every sample account: <b>1234</b> (admin: <b>9999</b>)</p>
+  </section>
+
+  <!-- Screen 2: PIN -->
+  <section id="screenPin" class="screen hidden">
+    <h1>Enter your PIN</h1>
+    <p class="muted">Step 2 of 2 – <span id="pinWho"></span></p>
+    <form id="pinForm" class="narrow" autocomplete="off">
+      <label for="pin">4-digit PIN</label>
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+      <div class="row">
+        <button class="btn primary" type="submit">Verify</button>
+        <button class="btn ghost" type="button" id="pinCancel">Cancel</button>
+      </div>
+      <p id="pinMsg" class="error"></p>
+    </form>
+  </section>
+
+  <!-- Screen 3: user dashboard -->
+  <section id="screenUser" class="screen hidden">
+    <h1>Hello, <span id="uName"></span></h1>
+    <div class="grid">
+      <div class="tile">
+        <div class="label">Test wallet balance</div>
+        <div class="big" id="uBalance">PKR 0</div>
+        <div class="muted small" id="uMeta"></div>
+      </div>
+      <div class="tile">
+        <div class="label">Daily limit remaining</div>
+        <div class="big" id="uRemaining">PKR 0</div>
+        <div class="muted small" id="uLimits"></div>
+      </div>
+    </div>
+
+    <form id="withdrawForm" class="panel" autocomplete="off">
+      <h3>Request a withdrawal</h3>
+      <label for="amount">Amount (PKR)</label>
+      <input id="amount" type="number" min="1" step="1" required>
+      <div class="chips" id="quickAmounts"></div>
+      <button class="btn primary" id="withdrawBtn" type="submit">Submit request</button>
+    </form>
+
+    <div id="receipt" class="receipt hidden"></div>
+
+    <div class="panel">
+      <h3>My transaction history</h3>
+      <div class="table-wrap"><table id="uHistory"></table></div>
+    </div>
+  </section>
+
+  <!-- Screen 4: admin -->
+  <section id="screenAdmin" class="screen hidden">
+    <h1>Administrator panel</h1>
+    <div class="tabs">
+      <button class="tab active" data-tab="users">Users</button>
+      <button class="tab" data-tab="register">Register user</button>
+      <button class="tab" data-tab="transactions">All transactions</button>
+      <button class="tab" data-tab="audit">Audit log</button>
+      <button class="tab" data-tab="lost">Lost-card reports</button>
+    </div>
+    <div id="tab-users" class="tabpane">
+      <form id="maxForm" class="row small" autocomplete="off">
+        <label for="maxTx" style="margin:0">Max per transaction (PKR)</label>
+        <input id="maxTx" type="number" min="1" style="max-width:140px">
+        <button class="btn small ghost" type="submit">Update</button>
+      </form>
+      <div class="table-wrap"><table id="adminUsers"></table></div></div>
+    <div id="tab-register" class="tabpane hidden">
+      <form id="registerForm" class="panel narrow" autocomplete="off">
+        <label>Card ID<input name="cardId" required maxlength="20"></label>
+        <label>Full name<input name="name" required maxlength="60"></label>
+        <label>Role
+          <select name="role"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+        </label>
+        <label>Initial test balance (PKR)<input name="balance" type="number" min="0" value="5000" required></label>
+        <label>Daily limit (PKR)<input name="dailyLimit" type="number" min="0" value="5000" required></label>
+        <label>PIN (4 digits, test only)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+        <button class="btn primary" type="submit">Register test user</button>
+      </form>
+    </div>
+    <div id="tab-transactions" class="tabpane hidden"><div class="table-wrap"><table id="adminTx"></table></div></div>
+    <div id="tab-audit" class="tabpane hidden"><div class="table-wrap"><table id="adminAudit"></table></div></div>
+    <div id="tab-lost" class="tabpane hidden"><div class="table-wrap"><table id="adminLost"></table></div></div>
+    <p><button class="btn ghost small" id="resetData">Reset all demo data</button></p>
+  </section>
+</main>
+
+<footer>ICT Semester Project – Fatima Shehzadi (BSEE26043) · Electrical Engineering · Instructor: Sir Abdul Wahab</footer>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
